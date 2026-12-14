@@ -1,0 +1,32 @@
+# --- Juegos de prueba y binarios de terceros (NO subir: copyright / tamaño) ---
+Shelfwatcher The Naughty List/
+_backup_*/
+XUnity.AutoTranslator-*/
+*.zip
+*.7z
+*.rar
+
+# Carpetas locales de pruebas
+games/
+test-games/
+
+# --- .NET / Visual Studio ---
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+packages/
+TestResults/
+publish/
+
+# --- Datos generados por la herramienta ---
+uol-cache.json
+uol-install.json
+
+# --- Sistema ---
+Thumbs.db
+desktop.ini
+.DS_Store
