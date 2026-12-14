@@ -225,6 +225,31 @@ unity-offline-location/
 
 ## 8. Hoja de ruta
 
+### Estado actual: v0.0.1 (14/12/2026)
+
+Hecho y probado con Shelfwatcher (el juego se ve en español en pantalla):
+
+- ✅ **Fase 0**, hecha con XUnity 5.6.4 + ReiPatcher en lugar de BepInEx.
+- ✅ **Extracción estática** sin jugar:
+  - textos de UI en escenas (TMP y UI.Text);
+  - campos de texto de los scripts del juego;
+  - cadenas del código con clasificación por uso.
+  - No necesita typetree ni `classdata.tpk`.
+- ✅ **Traducción** con Google gratis:
+  - lotes, caché y reintentos;
+  - validación de marcadores, con reintento enmascarado si se pierden;
+  - post-procesado a español latino (tuteo, léxico, nombres propios).
+- ✅ **Aplicación**: genera `_Offline.txt` con el escapado de XUnity y deja XUnity en modo offline. `restore` lo deshace.
+- ✅ **Distribución**:
+  - `uol.exe` es un único archivo (Costura.Fody) que funciona arrastrando y soltando;
+  - release automática al subir un tag `v*`.
+
+Pendiente para las próximas versiones:
+
+- ⏳ **GUI** (UOL.App) y **instalación automática de XUnity** desde el propio exe.
+- ⏳ **Revisión**: exportar e importar CSV, y glosario de términos que no se traducen (créditos, nombres de fuentes y assets).
+- ⏳ **Textos compuestos en ejecución**: modo captura o reglas regex.
+
 | Fase | Entregable | Criterio de éxito |
 |---|---|---|
 | **0. Investigación** | Probar a mano BepInEx 5 + XUnity con el endpoint desactivado y un `.txt` hecho a mano | El juego muestra la traducción manual al instante y no hace peticiones |
@@ -297,6 +322,6 @@ Análisis inicial (14/12/2026), solo de lectura:
 
 ## 11. Próximo paso inmediato
 
-1. Elegir un juego de prueba **Mono**: debe tener `<Juego>_Data/Managed/Assembly-CSharp.dll`. Si en cambio tiene `GameAssembly.dll`, es IL2CPP y por ahora no está soportado.
-2. Hacer la Fase 0: instalar a mano BepInEx 5 + XUnity y confirmar que carga un `.txt` hecho a mano con el endpoint desactivado.
-3. Crear la solución .NET (`UOL.Core` + `UOL.App`) y empezar el MVP.
+1. Probar la v0.0.1 con otros juegos Mono para ajustar las heurísticas del extractor.
+2. Exportar e importar CSV, y glosario de términos que no se traducen.
+3. GUI en `UOL.App`, con instalación automática de XUnity (embebido, con su licencia MIT).
