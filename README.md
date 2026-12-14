@@ -4,7 +4,7 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 **Autor:** Chris Vazquez ([@TheChrisVazquez](https://github.com/TheChrisVazquez))
 
-> **Estado: v0.0.1 (versión preliminar).** Herramienta de consola que funciona arrastrando y soltando. La interfaz gráfica y la instalación automática de XUnity llegarán en próximas versiones. Ver [PLAN.md](PLAN.md).
+> **Estado: v0.0.1 (versión preliminar) · solo Windows.** Herramienta de consola que funciona arrastrando y soltando. La interfaz gráfica y la instalación automática de XUnity llegarán en próximas versiones. Ver [PLAN.md](PLAN.md).
 
 ## ¿Cómo funciona?
 
@@ -25,7 +25,7 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 ## Requisitos
 
-- Windows 10 u 11 (usa .NET Framework 4.8, que ya viene instalado).
+- **Solo Windows** por ahora: Windows 10 u 11 (usa .NET Framework 4.8, que ya viene instalado). Linux y macOS no están soportados todavía.
 - Un juego de Unity **Mono**: dentro de la carpeta del juego debe existir `<Juego>_Data\Managed\Assembly-CSharp.dll`. Los juegos **IL2CPP** (con `GameAssembly.dll`) todavía no son compatibles.
 - Internet solo durante la traducción. Para jugar no hace falta.
 
@@ -42,7 +42,7 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 ### 2. Traducir
 
-1. Descarga `UnityOfflineLocalization-v0.0.1.zip` desde las [releases](https://github.com/TheChrisVazquez/unity-offline-location/releases) y descomprímelo.
+1. Descarga `UnityOfflineLocalization-v0.0.1-windows.zip` desde las [releases](https://github.com/TheChrisVazquez/unity-offline-location/releases) y descomprímelo.
 2. **Arrastra la carpeta del juego sobre `uol.exe`.**
    También puedes abrir `uol.exe` y arrastrar la carpeta a la ventana, y luego pulsar Enter.
 3. Espera a que termine (unos segundos o minutos, según el juego) y pulsa Enter para cerrar.

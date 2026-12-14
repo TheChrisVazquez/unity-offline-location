@@ -31,6 +31,7 @@ Durante el juego no se hace **ninguna petición en tiempo real**: todo el texto 
 | | Ahora (v1) | A futuro |
 |---|---|---|
 | **Distribución** | **Un solo `.exe`**. El usuario no instala nada: ni Python, ni .NET, ni BepInEx, ni XUnity | — |
+| **Sistema operativo** | Solo **Windows** 10/11 | Linux (Steam Deck / Proton) y macOS |
 | **Backend del juego** | Solo **Mono** (`<Juego>_Data/Managed/Assembly-CSharp.dll`) | **IL2CPP** (`GameAssembly.dll`, requiere Il2CppDumper y BepInEx 6) |
 | **Idiomas** | Solo **inglés → español latino** (`en` → `es-419`) | Otros pares de idiomas (japonés, chino, etc.) seleccionables en la GUI |
 | **Motor de traducción** | Solo **Google Translate gratis** (sin API key) | APIs con **token/clave** (DeepL, Google Cloud, OpenAI/Claude…) y **servidores locales** (LibreTranslate, Argos, NLLB, LLM local con Ollama/LM Studio) |

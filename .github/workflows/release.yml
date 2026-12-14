@@ -30,11 +30,12 @@ jobs:
           Copy-Item tools/UOL.Cli/bin/Release/net48/uol.exe $dist/
           Copy-Item tools/UOL.Cli/bin/Release/net48/uol.exe.config $dist/
           Copy-Item README.md $dist/LEEME.md
-          Compress-Archive -Path "$dist/*" -DestinationPath "UnityOfflineLocalization-$tag.zip"
+          Compress-Archive -Path "$dist/*" -DestinationPath "UnityOfflineLocalization-$tag-windows.zip"
 
       - name: Crear release
         uses: softprops/action-gh-release@v2
         with:
+          name: Unity Offline Localization ${{ github.ref_name }} (Windows)
           files: UnityOfflineLocalization-*.zip
           prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
           generate_release_notes: true
