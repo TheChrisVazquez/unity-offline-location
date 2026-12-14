@@ -35,6 +35,44 @@ namespace UOL.Core.Apply
             return Path.Combine(game.RootDir, "AutoTranslator", "Config.ini");
         }
 
+        /// <summary>Versión de XUnity con la que se probó esta herramienta.</summary>
+        public static readonly Version TestedVersion = new Version(5, 6, 4);
+
+        /// <summary>Ruta de la DLL principal de XUnity instalada en el juego, o null.</summary>
+        public static string FindPluginDll(GameInfo game)
+        {
+            if (game.ManagedDir != null)
+            {
+                var rei = Path.Combine(game.ManagedDir, "XUnity.AutoTranslator.Plugin.Core.dll");
+                if (File.Exists(rei))
+                    return rei;
+            }
+            var plugins = Path.Combine(game.RootDir, "BepInEx", "plugins");
+            return Directory.Exists(plugins)
+                ? Directory.GetFiles(plugins, "XUnity.AutoTranslator.Plugin.Core.dll", SearchOption.AllDirectories).FirstOrDefault()
+                : null;
+        }
+
+        /// <summary>Versión de XUnity instalada en el juego (de la DLL), o null si no se puede leer.</summary>
+        public static Version GetInstalledVersion(GameInfo game)
+        {
+            var dll = FindPluginDll(game);
+            if (dll == null)
+                return null;
+            try
+            {
+                var info = System.Diagnostics.FileVersionInfo.GetVersionInfo(dll);
+                if (info.FileMajorPart > 0)
+                    return new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart);
+                var asm = System.Reflection.AssemblyName.GetAssemblyName(dll).Version;
+                return asm != null && asm.Major > 0 ? new Version(asm.Major, asm.Minor, Math.Max(asm.Build, 0)) : null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         public static XUnityState GetState(GameInfo game)
         {
             if (File.Exists(FindConfigPath(game)))

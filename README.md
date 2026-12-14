@@ -4,7 +4,7 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 **Autor:** Chris Vazquez ([@TheChrisVazquez](https://github.com/TheChrisVazquez))
 
-> **Estado: v0.0.4 (versión preliminar) · solo Windows.** Incluye una ventana (`UnityOfflineLocalization.exe`) y una versión de consola (`uol.exe`). La instalación automática de XUnity llegará en próximas versiones. Ver [PLAN.md](PLAN.md).
+> **Estado: v0.0.5 (versión preliminar) · solo Windows.** Un solo programa con ventana (`UnityOfflineLocalization.exe`). La instalación automática de XUnity llegará en próximas versiones. Ver [PLAN.md](PLAN.md).
 
 ## ¿Cómo funciona?
 
@@ -27,16 +27,19 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 - **Solo Windows** por ahora: Windows 10 u 11 (usa .NET Framework 4.8, que ya viene instalado). Linux y macOS no están soportados todavía.
 - Un juego de Unity **Mono**: dentro de la carpeta del juego debe existir `<Juego>_Data\Managed\Assembly-CSharp.dll`. Los juegos **IL2CPP** (con `GameAssembly.dll`) todavía no son compatibles.
+- **XUnity.AutoTranslator** instalado en el juego (paso 1). Probado con la versión **5.6.4** (ReiPatcher).
 - Internet solo durante la traducción. Para jugar no hace falta.
 
 ## Instrucciones
 
 ### 1. Instalar XUnity.AutoTranslator en el juego (solo la primera vez)
 
-1. Descarga **XUnity.AutoTranslator-ReiPatcher** desde sus [releases](https://github.com/bbepis/XUnity.AutoTranslator/releases) (archivo `XUnity.AutoTranslator-ReiPatcher-x.y.z.zip`).
+1. Descarga **XUnity.AutoTranslator-ReiPatcher 5.6.4** desde su [release 5.6.4](https://github.com/bbepis/XUnity.AutoTranslator/releases/tag/v5.6.4) (archivo `XUnity.AutoTranslator-ReiPatcher-5.6.4.zip`).
 2. Copia `SetupReiPatcherAndAutoTranslator.exe` a la carpeta del juego (donde está el `.exe` del juego) y ejecútalo.
 3. Abre el juego con el acceso directo **"(Patch and Run)"** que se creó. Esto parchea el juego una vez.
 4. Cuando el juego cargue, **ciérralo**. XUnity habrá creado la carpeta `AutoTranslator\` con su configuración.
+
+> **¿Y si sale una versión nueva de XUnity?** Esta herramienta solo usa dos cosas de XUnity: su archivo de configuración (`Config.ini`) y el formato de sus archivos de traducción (`original=traducción`). Ambos se mantienen igual desde hace años, así que lo normal es que versiones nuevas también funcionen. Aun así, solo está **probada con la 5.6.4**: si usas otra, la ventana lo indica con un aviso en amarillo; si los textos no salen traducidos, instala la 5.6.4.
 
 > **Recomendado:** antes del paso 2, haz una copia de la carpeta `<Juego>_Data\Managed\` por si quieres dejar el juego como estaba.
 
@@ -48,8 +51,6 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
    - Si no, arrastra la carpeta del juego a la ventana o pulsa **"Elegir juego…"** y elige el `.exe` del juego.
 3. La ventana muestra el juego y si XUnity está listo (✔ en verde). Pulsa **Traducir** y espera a que la barra termine (unos segundos o minutos, según el juego).
 4. Cuando diga *"Listo"*, pulsa **Jugar** o cierra la ventana.
-
-**Versión de consola (`uol.exe`):** hace lo mismo sin ventana. Cópiala dentro de la carpeta del juego y ábrela con doble clic (pregunta *"¿Es este el juego que quieres traducir? (s/n)"*), o arrastra la carpeta del juego sobre `uol.exe`.
 
 ### 3. Jugar
 
@@ -64,7 +65,7 @@ Si el juego se actualiza, vuelve a pulsar **Traducir**. Lo ya traducido se reuti
 
 ### Deshacer
 
-Pulsa **Restaurar** en la ventana (o ejecuta `uol.exe restore "C:\ruta\al\juego"`). Borra el archivo de traducciones y devuelve la configuración de XUnity a como estaba. Para quitar XUnity por completo, restaura la copia de `<Juego>_Data\Managed\` y borra las carpetas `AutoTranslator\` y `ReiPatcher\`.
+Pulsa **Restaurar** en la ventana. Borra el archivo de traducciones y devuelve la configuración de XUnity a como estaba. Para quitar XUnity por completo, restaura la copia de `<Juego>_Data\Managed\` y borra las carpetas `AutoTranslator\` y `ReiPatcher\`.
 
 ## Archivos que crea en la carpeta del juego
 
@@ -75,14 +76,14 @@ Pulsa **Restaurar** en la ventana (o ejecuta `uol.exe restore "C:\ruta\al\juego"
 | `AutoTranslator\Translation\es\Text\_Offline.txt` | Las traducciones que lee XUnity. |
 | `AutoTranslator\Config.ini.uol-backup` | Copia de la configuración original de XUnity. |
 
-## Limitaciones conocidas (v0.0.4)
+## Limitaciones conocidas (v0.0.5)
 
 - Solo juegos **Mono**, solo **inglés → español latino** y solo **Google Translate gratis**.
 - XUnity se instala a mano (paso 1).
 - Es traducción automática sin revisar. Los nombres propios de los créditos (fuentes, assets) pueden salir traducidos.
 - Si el juego arma un texto uniendo varias partes mientras corre (por ejemplo, `"Tienes " + n + " monedas"`), ese texto puede quedar en inglés.
 - El endpoint gratuito de Google no es oficial: puede limitar las peticiones o cambiar sin aviso. Si pide esperar, la herramienta espera sola. Si se cancela, al volver a ejecutarla continúa donde quedó.
-- Windows SmartScreen puede advertir que `UnityOfflineLocalization.exe` y `uol.exe` no están firmados. Pulsa *Más información → Ejecutar de todas formas*.
+- Windows SmartScreen puede advertir que `UnityOfflineLocalization.exe` no está firmado. Pulsa *Más información → Ejecutar de todas formas*.
 
 ## Para desarrolladores
 
@@ -90,11 +91,12 @@ Requiere el [.NET SDK](https://dotnet.microsoft.com/download) (10 o superior). E
 
 ```bash
 dotnet build UOL.sln -c Release
-# Ejecutable único (con las DLL embebidas mediante Costura.Fody):
-tools/UOL.Cli/bin/Release/net48/uol.exe
+# Ejecutables únicos (con las DLL embebidas mediante Costura.Fody):
+src/UOL.App/bin/Release/net48/UnityOfflineLocalization.exe   # la ventana (lo que se publica)
+tools/UOL.Cli/bin/Release/net48/uol.exe                      # consola, para pruebas
 ```
 
-Comandos:
+Comandos de la consola (no se incluye en la release; sirve para pruebas y depuración):
 
 ```
 uol all       <juego> [proyecto.json]   extraer + traducir + aplicar
@@ -108,16 +110,16 @@ uol detect    <juego>
 Estructura del código:
 
 - `src/UOL.Core`: detección del juego, extractor (AssetsTools.NET + dnlib), traductor, post-procesado y escritura del archivo de XUnity.
-- `tools/UOL.Cli`: herramienta de consola (`uol.exe`).
-- `src/UOL.App`: interfaz gráfica (en construcción).
+- `src/UOL.App`: interfaz gráfica WinForms (`UnityOfflineLocalization.exe`).
+- `tools/UOL.Cli`: herramienta de consola (`uol.exe`) para desarrollo.
 
 ### Publicar una versión
 
-Al subir un tag `v*`, GitHub Actions compila `uol.exe` y crea una *release* con el `.zip`:
+Al subir un tag `v*`, GitHub Actions compila `UnityOfflineLocalization.exe` y crea una *release* con el `.zip`:
 
 ```bash
-git tag v0.0.5
-git push origin v0.0.5
+git tag v0.0.6
+git push origin v0.0.6
 ```
 
 ## Créditos y licencias de terceros

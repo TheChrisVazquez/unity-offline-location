@@ -286,6 +286,20 @@ namespace UOL.App
             var readiness = LocalizationPipeline.CheckReadiness(_game);
             _lblXUnity.Text = (readiness == Readiness.Ready ? "✔ " : "✖ ") + LocalizationPipeline.DescribeReadiness(readiness);
             _lblXUnity.ForeColor = readiness == Readiness.Ready ? Ok : readiness == Readiness.XUnityNeedsFirstRun ? Warn : Bad;
+
+            // Versión de XUnity: avisar si no es la probada (no bloquea)
+            var tested = XUnityConfig.TestedVersion;
+            var installed = XUnityConfig.GetInstalledVersion(_game);
+            if (installed != null && readiness != Readiness.XUnityNotInstalled)
+            {
+                bool same = installed.Major == tested.Major && installed.Minor == tested.Minor;
+                _lblXUnity.Text += same
+                    ? $"  (XUnity {installed})"
+                    : $"\n⚠ XUnity {installed} instalado; esta herramienta se probó con la {tested}. Debería funcionar, " +
+                      $"pero si los textos no salen traducidos, instala la {tested}.";
+                if (!same && readiness == Readiness.Ready)
+                    _lblXUnity.ForeColor = Warn;
+            }
             _lnkInstall.Visible = readiness == Readiness.XUnityNotInstalled;
 
             int applied = _pipeline.CountAppliedTranslations();
