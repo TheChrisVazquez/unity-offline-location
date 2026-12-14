@@ -4,7 +4,7 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 **Autor:** Chris Vazquez ([@TheChrisVazquez](https://github.com/TheChrisVazquez))
 
-> **Estado: v0.0.3 (versión preliminar) · solo Windows.** Incluye una ventana (`UnityOfflineLocalization.exe`) y una versión de consola (`uol.exe`). La instalación automática de XUnity llegará en próximas versiones. Ver [PLAN.md](PLAN.md).
+> **Estado: v0.0.4 (versión preliminar) · solo Windows.** Incluye una ventana (`UnityOfflineLocalization.exe`) y una versión de consola (`uol.exe`). La instalación automática de XUnity llegará en próximas versiones. Ver [PLAN.md](PLAN.md).
 
 ## ¿Cómo funciona?
 
@@ -75,7 +75,7 @@ Pulsa **Restaurar** en la ventana (o ejecuta `uol.exe restore "C:\ruta\al\juego"
 | `AutoTranslator\Translation\es\Text\_Offline.txt` | Las traducciones que lee XUnity. |
 | `AutoTranslator\Config.ini.uol-backup` | Copia de la configuración original de XUnity. |
 
-## Limitaciones conocidas (v0.0.3)
+## Limitaciones conocidas (v0.0.4)
 
 - Solo juegos **Mono**, solo **inglés → español latino** y solo **Google Translate gratis**.
 - XUnity se instala a mano (paso 1).
@@ -116,8 +116,8 @@ Estructura del código:
 Al subir un tag `v*`, GitHub Actions compila `uol.exe` y crea una *release* con el `.zip`:
 
 ```bash
-git tag v0.0.4
-git push origin v0.0.4
+git tag v0.0.5
+git push origin v0.0.5
 ```
 
 ## Créditos y licencias de terceros

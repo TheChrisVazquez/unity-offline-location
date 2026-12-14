@@ -6,7 +6,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <Authors>Chris Vazquez</Authors>
     <Product>Unity Offline Localization</Product>
-    <Version>0.0.3</Version>
+    <Version>0.0.4</Version>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 </Project>
