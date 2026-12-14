@@ -7,4 +7,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\UOL.Core\UOL.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Costura.Fody" Version="6.2.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>

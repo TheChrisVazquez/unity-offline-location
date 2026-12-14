@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Compilar
+        run: dotnet build tools/UOL.Cli/UOL.Cli.csproj -c Release -nologo
+
+      - name: Empaquetar
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $dist = "dist"
+          New-Item -ItemType Directory $dist | Out-Null
+          Copy-Item tools/UOL.Cli/bin/Release/net48/uol.exe $dist/
+          Copy-Item tools/UOL.Cli/bin/Release/net48/uol.exe.config $dist/
+          Copy-Item README.md $dist/LEEME.md
+          Compress-Archive -Path "$dist/*" -DestinationPath "UnityOfflineLocalization-$tag.zip"
+
+      - name: Crear release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: UnityOfflineLocalization-*.zip
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
+          generate_release_notes: true
