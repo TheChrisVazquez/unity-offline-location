@@ -31,10 +31,22 @@ namespace UOL.Cli
 
             try
             {
-                // Doble clic: se pide la carpeta. Arrastrar carpeta sobre el exe: llega como único argumento.
+                // Doble clic: si uol.exe está dentro de la carpeta de un juego, lo propone; si no, pide la carpeta.
+                // Arrastrar la carpeta sobre el exe: llega como único argumento.
                 if (args.Length == 0)
                 {
                     _interactive = true;
+                    var nearby = FindGameNearby();
+                    if (nearby != null)
+                    {
+                        Console.WriteLine("Juego encontrado en esta carpeta:");
+                        Console.WriteLine("  " + nearby);
+                        Console.WriteLine("  " + nearby.ExePath);
+                        Console.WriteLine();
+                        if (AskYesNo("¿Es este el juego que quieres traducir? (s/n): "))
+                            return Finish(RunAll(nearby, null));
+                        Console.WriteLine();
+                    }
                     Console.WriteLine("Arrastra aquí la carpeta del juego (o su .exe) y pulsa Enter:");
                     Console.Write("> ");
                     var path = Console.ReadLine();
@@ -105,6 +117,47 @@ namespace UOL.Cli
                 Console.ReadLine();
             }
             return code;
+        }
+
+        /// <summary>
+        /// Busca un juego Unity en la carpeta de uol.exe y en la carpeta actual
+        /// (un .exe con su carpeta &lt;nombre&gt;_Data al lado).
+        /// </summary>
+        private static GameInfo FindGameNearby()
+        {
+            var dirs = new[] { AppDomain.CurrentDomain.BaseDirectory, Environment.CurrentDirectory }
+                .Select(d => Path.GetFullPath(d).TrimEnd('\\', '/'))
+                .Distinct(StringComparer.OrdinalIgnoreCase);
+            foreach (var dir in dirs)
+            {
+                try
+                {
+                    return GameDetector.Detect(dir);
+                }
+                catch (GameDetectionException)
+                {
+                    // no hay juego aquí
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Pregunta s/n. Enter vacío cuenta como sí; si se cierra la entrada, no.</summary>
+        private static bool AskYesNo(string question)
+        {
+            while (true)
+            {
+                Console.Write(question);
+                var answer = Console.ReadLine();
+                if (answer == null)
+                    return false;
+                answer = answer.Trim().ToLowerInvariant();
+                if (answer == "" || answer == "s" || answer == "si" || answer == "sí" || answer == "y" || answer == "yes")
+                    return true;
+                if (answer == "n" || answer == "no")
+                    return false;
+                Console.WriteLine("  Responde s o n.");
+            }
         }
 
         private static string DefaultProjectPath(GameInfo game, string projectPath) =>

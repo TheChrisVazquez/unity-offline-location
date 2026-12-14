@@ -4,7 +4,7 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 **Autor:** Chris Vazquez ([@TheChrisVazquez](https://github.com/TheChrisVazquez))
 
-> **Estado: v0.0.1 (versión preliminar) · solo Windows.** Herramienta de consola que funciona arrastrando y soltando. La interfaz gráfica y la instalación automática de XUnity llegarán en próximas versiones. Ver [PLAN.md](PLAN.md).
+> **Estado: v0.0.2 (versión preliminar) · solo Windows.** Herramienta de consola que funciona arrastrando y soltando. La interfaz gráfica y la instalación automática de XUnity llegarán en próximas versiones. Ver [PLAN.md](PLAN.md).
 
 ## ¿Cómo funciona?
 
@@ -42,9 +42,11 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 ### 2. Traducir
 
-1. Descarga `UnityOfflineLocalization-v0.0.1-windows.zip` desde las [releases](https://github.com/TheChrisVazquez/unity-offline-location/releases) y descomprímelo.
-2. **Arrastra la carpeta del juego sobre `uol.exe`.**
-   También puedes abrir `uol.exe` y arrastrar la carpeta a la ventana, y luego pulsar Enter.
+1. Descarga `UnityOfflineLocalization-vX.Y.Z-windows.zip` (la versión más reciente) desde las [releases](https://github.com/TheChrisVazquez/unity-offline-location/releases) y descomprímelo.
+2. Elige una de estas formas:
+   - **Lo más fácil:** copia `uol.exe` dentro de la carpeta del juego (junto al `.exe` del juego y al acceso directo "(Patch and Run)") y ábrelo con doble clic. Detecta el juego solo y pregunta *"¿Es este el juego que quieres traducir? (s/n)"*. Responde `s` o pulsa Enter.
+   - **Arrastrar y soltar:** arrastra la carpeta del juego sobre `uol.exe`.
+   - **Escribir la ruta:** abre `uol.exe` en otra carpeta, arrastra la carpeta del juego a la ventana y pulsa Enter.
 3. Espera a que termine (unos segundos o minutos, según el juego) y pulsa Enter para cerrar.
 
 ### 3. Jugar
@@ -75,7 +77,7 @@ Este comando borra el archivo de traducciones y devuelve la configuración de XU
 | `AutoTranslator\Translation\es\Text\_Offline.txt` | Las traducciones que lee XUnity. |
 | `AutoTranslator\Config.ini.uol-backup` | Copia de la configuración original de XUnity. |
 
-## Limitaciones conocidas (v0.0.1)
+## Limitaciones conocidas (v0.0.2)
 
 - Solo juegos **Mono**, solo **inglés → español latino** y solo **Google Translate gratis**.
 - XUnity se instala a mano (paso 1).
@@ -116,8 +118,8 @@ Estructura del código:
 Al subir un tag `v*`, GitHub Actions compila `uol.exe` y crea una *release* con el `.zip`:
 
 ```bash
-git tag v0.0.2
-git push origin v0.0.2
+git tag v0.0.3
+git push origin v0.0.3
 ```
 
 ## Créditos y licencias de terceros
