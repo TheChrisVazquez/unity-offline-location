@@ -41,7 +41,7 @@ namespace UOL.Cli
                     {
                         Console.WriteLine("Juego encontrado en esta carpeta:");
                         Console.WriteLine("  " + nearby);
-                        Console.WriteLine("  " + nearby.ExePath);
+                        WritePath("  ", nearby.ExePath);
                         Console.WriteLine();
                         if (AskYesNo("¿Es este el juego que quieres traducir? (s/n): "))
                             return Finish(RunAll(nearby, null));
@@ -160,6 +160,17 @@ namespace UOL.Cli
             }
         }
 
+        /// <summary>Escribe un texto seguido de una ruta en color, para que se distinga.</summary>
+        private static void WritePath(string prefix, string path)
+        {
+            Console.Write(prefix);
+            var previous = Console.ForegroundColor;
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.Write(path);
+            Console.ForegroundColor = previous;
+            Console.WriteLine();
+        }
+
         private static string DefaultProjectPath(GameInfo game, string projectPath) =>
             projectPath ?? Path.Combine(game.RootDir, UolProject.FileName);
 
@@ -227,7 +238,7 @@ namespace UOL.Cli
             }
             Console.WriteLine($"  Textos únicos: {project.Entries.Count} → a traducir: {report.ToTranslate}, descartados: {report.Skipped} ({sw.Elapsed.TotalSeconds:0.0} s)");
             if (!quiet)
-                Console.WriteLine($"Guardado en {output}");
+                WritePath("Guardado en ", output);
             return 0;
         }
 
@@ -285,7 +296,7 @@ namespace UOL.Cli
             }
 
             var report = XUnityWriter.Write(game, project);
-            Console.WriteLine($"  Escritas {report.Written} traducciones en {report.OutputPath}");
+            WritePath($"  Escritas {report.Written} traducciones en ", report.OutputPath);
             if (report.SkippedUntranslated > 0)
                 Console.WriteLine($"  {report.SkippedUntranslated} entradas sin traducir (quedan en inglés)");
             if (report.SkippedUnsafeKey > 0)
@@ -299,7 +310,7 @@ namespace UOL.Cli
             if (File.Exists(file))
             {
                 File.Delete(file);
-                Console.WriteLine("Eliminado " + file);
+                WritePath("Eliminado ", file);
             }
             Console.WriteLine(XUnityConfig.RestoreOriginal(game)
                 ? "Configuración original de XUnity restaurada."
