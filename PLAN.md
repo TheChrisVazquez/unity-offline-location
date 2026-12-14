@@ -244,10 +244,11 @@ Hecho y probado con Shelfwatcher (el juego se ve en español en pantalla):
 - ✅ **Distribución**:
   - `uol.exe` es un único archivo (Costura.Fody) que funciona arrastrando y soltando;
   - release automática al subir un tag `v*`.
+- ✅ **GUI WinForms** (`UnityOfflineLocalization.exe`, un solo archivo): detecta el juego si está en su carpeta, también por arrastrar o "Elegir juego…"; muestra el estado de XUnity; botones Traducir (con barra de progreso y Cancelar), Jugar, Restaurar y Abrir carpeta. La consola y la ventana comparten el mismo flujo (`UOL.Core.Pipeline.LocalizationPipeline`).
 
 Pendiente para las próximas versiones:
 
-- ⏳ **GUI** (UOL.App) y **instalación automática de XUnity** desde el propio exe.
+- ⏳ **Instalación automática de XUnity** desde el propio exe.
 - ⏳ **Revisión**: exportar e importar CSV, y glosario de términos que no se traducen (créditos, nombres de fuentes y assets).
 - ⏳ **Textos compuestos en ejecución**: modo captura o reglas regex.
 
@@ -325,4 +326,5 @@ Análisis inicial (14/12/2026), solo de lectura:
 
 1. Probar la v0.0.1 con otros juegos Mono para ajustar las heurísticas del extractor.
 2. Exportar e importar CSV, y glosario de términos que no se traducen.
-3. GUI en `UOL.App`, con instalación automática de XUnity (embebido, con su licencia MIT).
+3. Instalación automática de XUnity desde la ventana (embebido, con su licencia MIT).
+4. Tabla en la ventana para revisar y corregir traducciones antes de aplicarlas.

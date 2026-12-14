@@ -8,6 +8,7 @@ using AssetsTools.NET.Extra;
 using UOL.Core.Apply;
 using UOL.Core.Extract;
 using UOL.Core.Game;
+using UOL.Core.Pipeline;
 using UOL.Core.Project;
 using UOL.Core.Translate;
 
@@ -174,29 +175,21 @@ namespace UOL.Cli
         private static string DefaultProjectPath(GameInfo game, string projectPath) =>
             projectPath ?? Path.Combine(game.RootDir, UolProject.FileName);
 
+        private static LocalizationPipeline MakePipeline(GameInfo game, string projectPath, bool indent = true) =>
+            new LocalizationPipeline(game, projectPath)
+            {
+                Log = m => Console.WriteLine((indent ? "  " : "") + m)
+            };
+
         private static int RunAll(GameInfo game, string projectPath)
         {
             Console.WriteLine("Juego: " + game);
-            if (game.Backend != ScriptingBackend.Mono)
-            {
-                Console.WriteLine("Este juego usa IL2CPP. Por ahora solo se admiten juegos Mono.");
-                return 3;
-            }
-
-            var state = XUnityConfig.GetState(game);
-            if (state == XUnityState.NotInstalled)
+            var readiness = LocalizationPipeline.CheckReadiness(game);
+            if (readiness != Readiness.Ready)
             {
                 Console.WriteLine();
-                Console.WriteLine("XUnity.AutoTranslator no está instalado en este juego.");
-                Console.WriteLine("Instálalo primero (ver README, paso 1) y abre el juego una vez.");
-                return 4;
-            }
-            if (state == XUnityState.InstalledNoConfig)
-            {
-                Console.WriteLine();
-                Console.WriteLine("XUnity está instalado pero falta su configuración.");
-                Console.WriteLine("Abre el juego una vez, ciérralo y vuelve a ejecutar esto.");
-                return 4;
+                Console.WriteLine(LocalizationPipeline.DescribeReadiness(readiness));
+                return readiness == Readiness.Il2CppNotSupported ? 3 : 4;
             }
 
             Console.WriteLine();
@@ -218,101 +211,58 @@ namespace UOL.Cli
 
         private static int ExtractCmd(GameInfo game, string projectPath, bool quiet = false)
         {
-            var output = DefaultProjectPath(game, projectPath);
             if (!quiet)
                 Console.WriteLine(game);
-            var project = File.Exists(output) ? UolProject.Load(output) : null;
-
+            var pipeline = MakePipeline(game, projectPath, indent: quiet);
             var sw = Stopwatch.StartNew();
-            Action<string> log = quiet ? (Action<string>)(_ => { }) : Console.WriteLine;
-            project = GameExtractor.Extract(game, project, out var report, log);
-            project.Save(output);
-
+            pipeline.Extract(out var report, verbose: !quiet);
+            Console.WriteLine($"  ({sw.Elapsed.TotalSeconds:0.0} s)");
             if (!quiet)
             {
-                Console.WriteLine();
                 Console.WriteLine($"Componentes leídos: {report.ComponentsRead}  errores de lectura: {report.ReadErrors}");
                 Console.WriteLine($"TextAssets: {report.TextAssets.Count}");
                 foreach (var t in report.TextAssets.Take(20))
                     Console.WriteLine("  " + t);
+                WritePath("Guardado en ", pipeline.ProjectPath);
             }
-            Console.WriteLine($"  Textos únicos: {project.Entries.Count} → a traducir: {report.ToTranslate}, descartados: {report.Skipped} ({sw.Elapsed.TotalSeconds:0.0} s)");
-            if (!quiet)
-                WritePath("Guardado en ", output);
             return 0;
         }
 
         private static int TranslateCmd(GameInfo game, string projectPath)
         {
-            projectPath = DefaultProjectPath(game, projectPath);
-            var project = UolProject.Load(projectPath);
-            var cachePath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectPath)), TranslationCache.FileName);
-            var cache = TranslationCache.Open(cachePath);
-
+            var pipeline = MakePipeline(game, projectPath);
             using (var cts = new CancellationTokenSource())
-            using (var google = new GoogleFreeTranslator { OnWait = m => Console.WriteLine("  " + m) })
             {
                 Console.CancelKeyPress += (s, e) => { e.Cancel = true; cts.Cancel(); Console.WriteLine("  Cancelando… (lo traducido queda guardado)"); };
-                var service = new TranslationService(google, cache, project.SourceLang, "es");
                 var progress = new Progress<TranslationProgress>(p => Console.WriteLine($"  {p.Message}"));
                 var sw = Stopwatch.StartNew();
-                TranslationReport report;
                 try
                 {
-                    report = service.TranslateAsync(project, progress, cts.Token).GetAwaiter().GetResult();
+                    pipeline.TranslateAsync(progress, cts.Token).GetAwaiter().GetResult();
                 }
                 catch (OperationCanceledException)
                 {
                     Console.WriteLine("  Cancelado. Vuelve a ejecutarlo para continuar donde quedó.");
                     return 5;
                 }
-                finally
-                {
-                    project.Save(projectPath);
-                }
-                Console.WriteLine($"  Traducidas: {report.EntriesTranslated}, para revisar: {report.EntriesNeedReview}");
-                Console.WriteLine($"  {report.LinesRequested} líneas pedidas, {report.LinesFromCache} de caché · {report.Requests} peticiones · {sw.Elapsed.TotalSeconds:0} s");
+                Console.WriteLine($"  ({sw.Elapsed.TotalSeconds:0} s)");
             }
             return 0;
         }
 
         private static int ApplyCmd(GameInfo game, string projectPath)
         {
-            var project = UolProject.Load(DefaultProjectPath(game, projectPath));
-
-            if (XUnityConfig.GetState(game) == XUnityState.Ready)
-            {
-                var changes = XUnityConfig.ConfigureOffline(game);
-                if (changes.Count > 0)
-                {
-                    Console.WriteLine("  Configuración de XUnity ajustada a modo offline (copia en Config.ini" + XUnityConfig.BackupSuffix + "):");
-                    foreach (var c in changes)
-                        Console.WriteLine("    " + c);
-                }
-            }
-            else
-            {
-                Console.WriteLine("  Aviso: no se encontró la configuración de XUnity; abre el juego una vez y vuelve a aplicar.");
-            }
-
-            var report = XUnityWriter.Write(game, project);
+            var report = MakePipeline(game, projectPath).Apply();
             WritePath($"  Escritas {report.Written} traducciones en ", report.OutputPath);
-            if (report.SkippedUntranslated > 0)
-                Console.WriteLine($"  {report.SkippedUntranslated} entradas sin traducir (quedan en inglés)");
-            if (report.SkippedUnsafeKey > 0)
-                Console.WriteLine($"  {report.SkippedUnsafeKey} omitidas por empezar con r: o sr:");
             return 0;
         }
 
         private static int RestoreCmd(GameInfo game)
         {
-            var file = Path.Combine(XUnityWriter.GetTranslationRoot(game), "es", "Text", XUnityWriter.FileName);
-            if (File.Exists(file))
-            {
-                File.Delete(file);
-                WritePath("Eliminado ", file);
-            }
-            Console.WriteLine(XUnityConfig.RestoreOriginal(game)
+            var result = MakePipeline(game, null).Restore();
+            if (result.DeletedFile != null)
+                WritePath("Eliminado ", result.DeletedFile);
+            Console.WriteLine(result.ConfigRestored
                 ? "Configuración original de XUnity restaurada."
                 : "No había copia de la configuración original.");
             return 0;

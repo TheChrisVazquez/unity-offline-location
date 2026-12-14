@@ -19,7 +19,7 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Compilar
-        run: dotnet build tools/UOL.Cli/UOL.Cli.csproj -c Release -nologo
+        run: dotnet build UOL.sln -c Release -nologo
 
       - name: Empaquetar
         shell: pwsh
@@ -27,6 +27,8 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $dist = "dist"
           New-Item -ItemType Directory $dist | Out-Null
+          Copy-Item src/UOL.App/bin/Release/net48/UnityOfflineLocalization.exe $dist/
+          Copy-Item src/UOL.App/bin/Release/net48/UnityOfflineLocalization.exe.config $dist/
           Copy-Item tools/UOL.Cli/bin/Release/net48/uol.exe $dist/
           Copy-Item tools/UOL.Cli/bin/Release/net48/uol.exe.config $dist/
           Copy-Item README.md $dist/LEEME.md

@@ -4,14 +4,14 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 
 **Autor:** Chris Vazquez ([@TheChrisVazquez](https://github.com/TheChrisVazquez))
 
-> **Estado: v0.0.3 (versión preliminar) · solo Windows.** Herramienta de consola que funciona arrastrando y soltando. La interfaz gráfica y la instalación automática de XUnity llegarán en próximas versiones. Ver [PLAN.md](PLAN.md).
+> **Estado: v0.0.3 (versión preliminar) · solo Windows.** Incluye una ventana (`UnityOfflineLocalization.exe`) y una versión de consola (`uol.exe`). La instalación automática de XUnity llegará en próximas versiones. Ver [PLAN.md](PLAN.md).
 
 ## ¿Cómo funciona?
 
 [XUnity.AutoTranslator](https://github.com/bbepis/XUnity.AutoTranslator) traduce los juegos mientras juegas: cada texto nuevo se envía a Google y aparece traducido unos segundos después. Esta herramienta hace la traducción **por adelantado**:
 
 ```
- uol.exe (antes de jugar)                          El juego (al jugar)
+ Esta herramienta (antes de jugar)                 El juego (al jugar)
  ┌──────────┐   ┌────────────┐   ┌───────────┐      ┌──────────────────────────┐
  │ EXTRAER  │ → │ TRADUCIR   │ → │ APLICAR   │  →   │ XUnity lee el archivo y  │
  │ textos   │   │ Google     │   │ escribe   │      │ cambia cada texto al     │
@@ -43,11 +43,13 @@ Traduce juegos de Unity del **inglés al español latino** *antes* de jugar, par
 ### 2. Traducir
 
 1. Descarga `UnityOfflineLocalization-vX.Y.Z-windows.zip` (la versión más reciente) desde las [releases](https://github.com/TheChrisVazquez/unity-offline-location/releases) y descomprímelo.
-2. Elige una de estas formas:
-   - **Lo más fácil:** copia `uol.exe` dentro de la carpeta del juego (junto al `.exe` del juego y al acceso directo "(Patch and Run)") y ábrelo con doble clic. Detecta el juego solo y pregunta *"¿Es este el juego que quieres traducir? (s/n)"*. Responde `s` o pulsa Enter.
-   - **Arrastrar y soltar:** arrastra la carpeta del juego sobre `uol.exe`.
-   - **Escribir la ruta:** abre `uol.exe` en otra carpeta, arrastra la carpeta del juego a la ventana y pulsa Enter.
-3. Espera a que termine (unos segundos o minutos, según el juego) y pulsa Enter para cerrar.
+2. Abre **`UnityOfflineLocalization.exe`**:
+   - Si lo copias dentro de la carpeta del juego (junto al `.exe` del juego), detecta el juego solo.
+   - Si no, arrastra la carpeta del juego a la ventana o pulsa **"Elegir juego…"** y elige el `.exe` del juego.
+3. La ventana muestra el juego y si XUnity está listo (✔ en verde). Pulsa **Traducir** y espera a que la barra termine (unos segundos o minutos, según el juego).
+4. Cuando diga *"Listo"*, pulsa **Jugar** o cierra la ventana.
+
+**Versión de consola (`uol.exe`):** hace lo mismo sin ventana. Cópiala dentro de la carpeta del juego y ábrela con doble clic (pregunta *"¿Es este el juego que quieres traducir? (s/n)"*), o arrastra la carpeta del juego sobre `uol.exe`.
 
 ### 3. Jugar
 
@@ -58,15 +60,11 @@ Abre el juego **con su `.exe` normal**. Los textos saldrán en español.
 
 ### Volver a traducir
 
-Si el juego se actualiza, arrastra otra vez la carpeta sobre `uol.exe`. Lo ya traducido se reutiliza desde la caché, así que solo se envía a Google lo nuevo.
+Si el juego se actualiza, vuelve a pulsar **Traducir**. Lo ya traducido se reutiliza desde la caché, así que solo se envía a Google lo nuevo.
 
 ### Deshacer
 
-```
-uol.exe restore "C:\ruta\al\juego"
-```
-
-Este comando borra el archivo de traducciones y devuelve la configuración de XUnity a como estaba. Para quitar XUnity por completo, restaura la copia de `<Juego>_Data\Managed\` y borra las carpetas `AutoTranslator\` y `ReiPatcher\`.
+Pulsa **Restaurar** en la ventana (o ejecuta `uol.exe restore "C:\ruta\al\juego"`). Borra el archivo de traducciones y devuelve la configuración de XUnity a como estaba. Para quitar XUnity por completo, restaura la copia de `<Juego>_Data\Managed\` y borra las carpetas `AutoTranslator\` y `ReiPatcher\`.
 
 ## Archivos que crea en la carpeta del juego
 
@@ -84,7 +82,7 @@ Este comando borra el archivo de traducciones y devuelve la configuración de XU
 - Es traducción automática sin revisar. Los nombres propios de los créditos (fuentes, assets) pueden salir traducidos.
 - Si el juego arma un texto uniendo varias partes mientras corre (por ejemplo, `"Tienes " + n + " monedas"`), ese texto puede quedar en inglés.
 - El endpoint gratuito de Google no es oficial: puede limitar las peticiones o cambiar sin aviso. Si pide esperar, la herramienta espera sola. Si se cancela, al volver a ejecutarla continúa donde quedó.
-- Windows SmartScreen puede advertir que `uol.exe` no está firmado. Pulsa *Más información → Ejecutar de todas formas*.
+- Windows SmartScreen puede advertir que `UnityOfflineLocalization.exe` y `uol.exe` no están firmados. Pulsa *Más información → Ejecutar de todas formas*.
 
 ## Para desarrolladores
 
